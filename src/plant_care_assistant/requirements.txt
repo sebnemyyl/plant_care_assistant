@@ -1,0 +1,9 @@
+unstructured[pdf]
+#sentence-transformers
+chromadb
+langchain
+langchain-chroma
+langchain-huggingface
+anthropic
+pytestlangchain-anthropic
+langchain-openai

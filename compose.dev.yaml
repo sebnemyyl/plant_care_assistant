@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+    # Run as root in dev so uv can write to the venv/cache volumes
+    user: "0"
+    working_dir: /app
+    volumes:
+      - .:/app                  # live source; `uv add` updates your host pyproject.toml/uv.lock
+      - venv:/opt/venv          # keep the container's venv separate from your host .venv
+      - uv-cache:/cache/uv
+      - hf-cache:/cache/huggingface
+    env_file:
+      - path: .env
+        required: false         # ANTHROPIC_API_KEY / OPENAI_API_KEY / LLM_MODEL
+    ports:
+      - 8000:8000
+    command: sleep infinity
+
+volumes:
+  venv:
+  uv-cache:
+  hf-cache:
