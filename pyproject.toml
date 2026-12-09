@@ -19,10 +19,11 @@ dependencies = [
  "torch>=2.2.2",
  "torchvision>=0.17.2",
  "unstructured[pdf]>=0.18.32",
+ "langchain-community>=0.4.2",
 ]
 
 [project.scripts]
-plant-care-assistant = "plant_care_assistant:main"
+plant-care-assistant = "plant_care_assistant.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.19,<0.13.0"]

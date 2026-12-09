@@ -9,5 +9,8 @@ wheels/
 # Virtual environments
 .venv
 
+# Vector store
+chroma_db/
+
 # Secrets
 .env
