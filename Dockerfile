@@ -43,4 +43,4 @@ RUN uv sync --locked
 
 EXPOSE 8000
 
-CMD ["uv", "run", "plant-care-assistant"]
+CMD ["uv", "run", "python", "src/main.py"]

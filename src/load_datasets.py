@@ -3,8 +3,23 @@ import time
 import urllib.request
 from pathlib import Path
 
+from preprocessing_helper import load_valid_rows, toxic_flag
+from preprocessing_helper import range as value_range  # avoid shadowing builtin range
+
 BASE_URL = "https://www.plantsolve.com/api/v1"
 OUT_PATH = Path("data/plantsolve/plants.json")
+FLORADB_PATH = Path("data/floradb-houseplants-care-sample/floradb_sample.csv")
+
+
+def load_floradb(path=FLORADB_PATH):
+    """Load FloraDB rows, dropping any row where scientific_name is missing."""
+    rows = load_valid_rows(path, fields=("scientific_name",))
+    for row in rows:
+        row["is_toxic_to_dogs"] = toxic_flag(row["is_toxic_to_dogs"])
+        row["is_toxic_to_cats"] = toxic_flag(row["is_toxic_to_cats"])
+        row["lux_range"] = value_range(row["min_lux"], row["max_lux"], " lux")
+        row["temp_range"] = value_range(row["min_temp_celsius"], row["max_temp_celsius"], " °C")
+    return rows
 
 
 def _get_json(url: str):
@@ -24,5 +39,6 @@ def save_plantsolve_data():
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(plants, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved {len(plants)} plants to {OUT_PATH}")
+
 
 
