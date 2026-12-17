@@ -16,17 +16,6 @@ This is a RAG (retrieval-augmented generation) pipeline built with LangChain:
 3. **Embed** the chunks with `BAAI/bge-base-en-v1.5` and store them in a local Chroma database (`chroma_db/`).
 4. **Answer** questions: retrieve the 4 most similar chunks, give them to the LLM as numbered context, and have it answer only from that context. If the context doesn't contain the answer, it says it doesn't know.
 
-## Project structure
-
-| Path | What |
-|------|------|
-| `src/main.py` | Ingestion: loads, chunks and embeds the data into `chroma_db/` |
-| `src/ask.py` | Interactive question-answering loop |
-| `src/llm.py` | Creates the chat model (OpenAI or Anthropic) from `LLM_MODEL` |
-| `src/load_datasets.py` | Loads FloraDB and downloads PlantSolve data |
-| `src/preprocessing_helper.py` | Cleaning and text-formatting helpers |
-| `data/` | Source datasets |
-| `compose.dev.yaml` | Docker setup for development |
 
 ## Setup
 
@@ -34,12 +23,7 @@ Requirements: Docker.
 
 **1. Add your API key.** Create a `.env` file in the project root. `compose.dev.yaml` loads it into the container.
 
-```
-OPENAI_API_KEY=sk-...
-LLM_MODEL=openai:gpt-4o-mini
-```
 
-To use Claude instead, set `ANTHROPIC_API_KEY` and, for example, `LLM_MODEL=anthropic:claude-sonnet-5-5`. Make sure the file is listed in `.gitignore`.
 
 **2. Start the container:**
 
@@ -80,13 +64,4 @@ Houseplant care guides, troubleshooting and FAQs, fetched from the PlantSolve AP
 ### 🌱 OpenPlantDB
 294 garden plants (vegetables, herbs, fruits, berries, flowers and cover crops) with USDA hardiness zones. Location: `data/openplantdb/`. Not used by the pipeline yet.
 
-## Roadmap
 
-- [x] Set up dependencies and Docker
-- [x] Collect and preprocess documents
-- [x] Chunk, embed, store and retrieve
-- [x] Generate cited answers
-- [ ] Evaluate retrieval and answer quality with a test question set
-- [ ] Add conversation memory for follow-up questions
-- [ ] Add OpenPlantDB to the pipeline
-- [ ] Serve through an API or web UI
