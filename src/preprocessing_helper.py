@@ -46,3 +46,52 @@ def range(low, high, unit=""):
     if low and high:
         return f"{low}-{high}{unit}"
     return f"{low or high}{unit}" if (low or high) else None
+
+def plantsolve_to_text(plant):
+    """Turn one PlantSolve record into readable care text, selecting necessary fields."""
+    taxonomy = plant.get("taxonomy") or {}
+    care = plant.get("care") or {}
+    lighting = plant.get("lighting") or {}
+    params = plant.get("parameters") or {}
+    pet = plant.get("petSafe") or {}
+
+    name = clean(plant.get("commonName")) or clean(plant.get("slug"))
+    sci = clean(taxonomy.get("sciName"))
+    lines = [f"Plant: {name}" + (f" ({sci})" if sci else "")]
+
+    fields = [
+        ("Family", taxonomy.get("family") or (plant.get("facts") or {}).get("family")),
+        ("Summary", plant.get("quickAnswer")),
+        ("Toxicity to cats", pet_safe_flag(pet.get("cat"))),
+        ("Toxicity to dogs", pet_safe_flag(pet.get("dog"))),
+        ("Difficulty", care.get("difficulty")),
+        ("Placement", care.get("placement")),
+        ("Watering", care.get("watering")),
+        ("Soil", care.get("soil")),
+        ("Pruning", care.get("pruning")),
+        ("Toxicity note", care.get("toxicityNote")),
+        ("Light", lighting.get("description")),
+        ("Sunlight hours", lighting.get("sunlightHours")),
+        ("Best window", lighting.get("indoorWindow")),
+        ("Temperature", (params.get("temperature") or {}).get("recommended")),
+        ("Humidity", (params.get("humidity") or {}).get("recommended")),
+        ("Soil pH", (params.get("soilPH") or {}).get("recommended")),
+    ]
+    lines += [f"{label}: {value}" for label, value in fields if clean(value)]
+
+    problems = [
+        f"- {clean(t.get('symptom'))}: {clean(t.get('diagnosis')) or ''} Fix: {clean(t.get('treatment')) or ''}".strip()
+        for t in plant.get("troubleshooting") or [] if isinstance(t, dict) and clean(t.get("symptom"))
+    ]
+    if problems:
+        lines += ["Troubleshooting:"] + problems
+
+    faqs = [
+        f"Q: {clean(q.get('question'))} A: {clean(q.get('answer'))}"
+        for q in plant.get("faq") or plant.get("faqs") or []
+        if isinstance(q, dict) and clean(q.get("question")) and clean(q.get("answer"))
+    ]
+    if faqs:
+        lines += ["FAQ:"] + faqs
+
+    return "\n".join(lines)

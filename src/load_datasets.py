@@ -1,5 +1,7 @@
+import http.client
 import json
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -22,10 +24,19 @@ def load_floradb(path=FLORADB_PATH):
     return rows
 
 
-def _get_json(url: str):
+def _get_json(url: str, retries: int = 3):
+    """Fetch JSON, retrying with a growing pause if the connection drops."""
     req = urllib.request.Request(url, headers={"User-Agent": "plant-care-assistant"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)
+    for attempt in range(1, retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.load(resp)
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError) as err:
+            if attempt == retries:
+                raise
+            wait = 5 * attempt
+            print(f"  {url} failed ({err}); retrying in {wait}s")
+            time.sleep(wait)
 
 
 def save_plantsolve_data():
@@ -34,7 +45,7 @@ def save_plantsolve_data():
     for i, entry in enumerate(index, 1):
         plants.append(_get_json(f"{BASE_URL}/plants/{entry['slug']}.json"))
         print(f"[{i}/{len(index)}] {entry['slug']}")
-        time.sleep(0.1)  
+        time.sleep(0.5)
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(plants, ensure_ascii=False, indent=2), encoding="utf-8")

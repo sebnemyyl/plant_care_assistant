@@ -10,7 +10,7 @@ import os
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
 
-DEFAULT_MODEL = "anthropic:claude-sonnet-5-5"
+DEFAULT_MODEL = "openai:gpt-4o-mini"
 
 
 def get_chat_model(model: str | None = None, **kwargs) -> BaseChatModel:

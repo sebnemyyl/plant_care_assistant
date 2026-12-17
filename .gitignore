@@ -13,4 +13,5 @@ wheels/
 chroma_db/
 
 # Secrets
-.env
+api.env
+

@@ -27,7 +27,7 @@ def load_plantsolve_documents():
             all_profiles.append(profile)
 
     # 3. Save everything into one combined JSON file
-    with open("plantsolve_data/all_plants.json", "w", encoding="utf-8") as f:
+    with open("data/plantsolve/all_plants.json", "w", encoding="utf-8") as f:
         json.dump(all_profiles, f, indent=2)
 
     print(f"Downloaded {len(all_profiles)} plant profiles.")

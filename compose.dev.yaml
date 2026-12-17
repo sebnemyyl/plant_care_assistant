@@ -11,7 +11,7 @@ services:
       - uv-cache:/cache/uv
       - hf-cache:/cache/huggingface
     env_file:
-      - path: .env
+      - path: api.env
         required: false         # ANTHROPIC_API_KEY / OPENAI_API_KEY / LLM_MODEL
     ports:
       - 8000:8000
